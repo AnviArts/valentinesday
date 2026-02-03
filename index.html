@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Forever Us ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:'Courier New', monospace;
+ overflow:hidden;
+}
+
+/* ===== VAULT ===== */
+#vault{
+ height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:#1a1a1a;
+ color:#fff;
+}
+#vault-box{
+ width:340px;
+ padding:30px;
+ text-align:center;
+ background:#2c2c2c;
+ border-radius:15px;
+ border:4px solid gold;
+ box-shadow:0 0 20px gold;
+}
+.lock-status{color:gold;font-size:22px}
+input{
+ width:80%;
+ padding:10px;
+ border:none;
+ border-radius:6px;
+ text-align:center;
+}
+button{
+ margin-top:15px;
+ padding:10px 20px;
+ border:none;
+ border-radius:6px;
+ font-weight:bold;
+ cursor:pointer;
+}
+#error{color:#ff6b6b;min-height:20px}
+#hintText{display:none;color:#ffb6c1;cursor:pointer}
+
+.shake{animation:shake .4s}
+@keyframes shake{
+ 0%{transform:translateX(0)}
+ 25%{transform:translateX(-6px)}
+ 50%{transform:translateX(6px)}
+ 75%{transform:translateX(-6px)}
+ 100%{transform:translateX(0)}
+}
+
+/* ===== HINT ===== */
+#hint{
+ display:none;
+ height:100vh;
+ background:#ffe6eb;
+ text-align:center;
+ padding-top:20px;
+}
+#hint h2{
+ color:#b71c1c;
+ animation:pulse 2s infinite;
+}
+@keyframes pulse{
+ 0%{text-shadow:0 0 5px #ff4d6d}
+ 50%{text-shadow:0 0 15px #ff85a1}
+ 100%{text-shadow:0 0 5px #ff4d6d}
+}
+
+.word-heart{
+ width:320px;
+ margin:20px auto;
+ display:grid;
+ grid-template-columns:repeat(11,1fr);
+ gap:6px;
+ justify-content:center;
+}
+
+.cell{
+ width:26px;
+ height:26px;
+ background:#fff;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-weight:bold;
+ cursor:pointer;
+ border-radius:50%;
+}
+
+.cell.active{
+ background:#ff4d6d;
+ color:#fff;
+ border-radius:0;
+ clip-path:path("M13 24 C-4 12 6 -4 13 6 C20 -4 30 12 13 24");
+}
+
+#loveText{
+ display:none;
+ color:#b71c1c;
+ font-size:18px;
+ margin-top:15px;
+}
+
+/* ===== VALENTINE ===== */
+.section{
+ display:none;
+ height:100vh;
+ background:linear-gradient(180deg,#ffb6c1,#ffe6eb);
+ color:#b71c1c;
+ text-align:center;
+ padding-top:60px;
+}
+.section img{
+ width:260px;
+ margin-top:25px;
+ border-radius:12px;
+}
+
+#yesBtn{
+ background:#2ecc71;
+ color:#fff;
+}
+#noBtn{
+ background:#e74c3c;
+ color:#fff;
+ position:absolute;
+}
+
+/* ===== FLOATING HEARTS ===== */
+.floating{
+ position:fixed;
+ bottom:-30px;
+ font-size:20px;
+ animation:floatUp linear forwards;
+ pointer-events:none;
+}
+@keyframes floatUp{
+ from{
+  transform:translateY(0) scale(1);
+  opacity:1;
+ }
+ to{
+  transform:translateY(-120vh) scale(1.4);
+  opacity:0;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<!-- VAULT -->
+<div id="vault">
+ <div id="vault-box">
+  <div class="lock-status">🔐 Unlock My Heart</div>
+  <p id="question"></p>
+  <input id="answer">
+  <br>
+  <button onclick="check()">Unlock</button>
+  <div id="error"></div>
+  <div id="hintText" onclick="openHint()">Wanna hint? 💗</div>
+ </div>
+</div>
+
+<!-- HINT -->
+<div id="hint">
+ <h2 id="hintTitle"></h2>
+ <div class="word-heart" id="grid"></div>
+ <div id="loveText"></div>
+</div>
+
+<!-- VALENTINE -->
+<div id="valentine" class="section">
+ <h1>Will you be my Valentine? ❤️</h1>
+ <button id="yesBtn" onclick="yes()">YES</button>
+ <button id="noBtn" onclick="no()">NO</button>
+ <br>
+ <img src="https://media1.giphy.com/media/VM1fcpu2bKs1e2Kdbj/giphy.gif">
+</div>
+
+<!-- GIFT -->
+<div id="gift" class="section">
+ <h1>Knew you would say YES! 💖</h1>
+ <img src="https://media4.giphy.com/media/9XY4f3FgFTT4QlaYqa/giphy.gif">
+ <h2>🔓 Surprise Unlocked</h2>
+ <h3>Goa Trip Ticket 🎟️✈️</h3>
+ <p>I Love You ❤️ Forever & Always</p>
+</div>
+
+<script>
+const steps=[
+ {q:"Mana first meeting date? (DDMM)",a:"1508",err:"u don't love me anymore 😣",h:"Hidden in time",msg:"Love always gives hints 💕"},
+ {q:"Nenu ninnu mudduga piliche peru?",a:"bujji",err:"idhii kudaa gurthu ledhaa 😭",h:"Sweet nickname",msg:"Some names live forever 💗"},
+ {q:"Mana favourite food point?",a:"kritunga",err:"Ala ela marchipoyavv,i hate you🥺",h:"Taste of memories",msg:"Love also tastes delicious 😋"},
+ {q:"Mana favourite song enti?",a:"ennasona",err:"How could you forgot this, mana ringtone kudaa adhey gaa😔",h:"Music of love",msg:"Every beat feels like you 🎶"},
+ {q:"Mana favourite spot?",a:"beach",err:"mana memories anii beach lone kadha 🥺",h:"Where waves listen",msg:"Some places hold hearts 🌊"}
+];
+
+const heartMask=[
+0,0,1,1,0,0,0,1,1,0,0,
+0,1,1,1,1,0,1,1,1,1,0,
+1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,
+0,1,1,1,1,1,1,1,1,1,0,
+0,0,1,1,1,1,1,1,1,0,0,
+0,0,0,1,1,1,1,1,0,0,0,
+0,0,0,0,1,1,1,0,0,0,0,
+0,0,0,0,0,1,0,0,0,0,0
+];
+
+let cur=0,attempts=0,selected="";
+question.innerText=steps[0].q;
+
+function check(){
+ const val=answer.value.toLowerCase().trim();
+ const box=document.getElementById("vault-box");
+
+ if(val===steps[cur].a){
+  attempts=0;
+  answer.value="";
+  error.innerText="";
+  hintText.style.display="none";
+  floatHearts();
+  cur++;
+  if(cur<steps.length){
+   question.innerText=steps[cur].q;
+  }else{
+   vault.style.display="none";
+   valentine.style.display="block";
+  }
+ }else{
+  attempts++;
+  error.innerText = steps[cur].err;
+  box.classList.add("shake");
+  setTimeout(()=>box.classList.remove("shake"),400);
+  if(attempts===2) hintText.style.display="block";
+ }
+}
+
+function openHint(){
+ vault.style.display="none";
+ hint.style.display="block";
+ hintTitle.innerText=steps[cur].h;
+ buildGrid(steps[cur].a.toUpperCase());
+}
+
+function buildGrid(word){
+ grid.innerHTML="";
+ selected="";
+ loveText.style.display="none";
+ let cells=new Array(99).fill("");
+ const spots=[];
+ for(let r=0;r<9;r++){
+  for(let c=0;c<11;c++){
+   let ok=true;
+   for(let i=0;i<word.length;i++)
+    if(c+i>=11||!heartMask[r*11+c+i]) ok=false;
+   if(ok) spots.push({r,c,d:"h"});
+   ok=true;
+   for(let i=0;i<word.length;i++)
+    if(r+i>=9||!heartMask[(r+i)*11+c]) ok=false;
+   if(ok) spots.push({r,c,d:"v"});
+  }
+ }
+ const p=spots[Math.floor(Math.random()*spots.length)];
+ word.split("").forEach((ch,i)=>{
+  if(p.d==="h") cells[p.r*11+p.c+i]=ch;
+  else cells[(p.r+i)*11+p.c]=ch;
+ });
+ const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+ cells=cells.map((v,i)=>v|| (heartMask[i]?letters[Math.floor(Math.random()*26)]:""));
+
+ cells.forEach((l,i)=>{
+  if(!heartMask[i]){grid.appendChild(document.createElement("div"));return;}
+  const d=document.createElement("div");
+  d.className="cell";
+  d.innerText=l;
+  d.onclick=()=>{
+   selected+=l;
+   d.classList.add("active");
+   if(selected===word){
+    loveText.innerText=steps[cur].msg;
+    loveText.style.display="block";
+    floatHearts();
+    setTimeout(()=>{hint.style.display="none";vault.style.display="flex"},2000);
+   }
+  };
+  grid.appendChild(d);
+ });
+}
+
+let noCount=0;
+const noTexts=[
+"Are you sure?",
+"Think again 😳",
+"One more chance 🥺",
+"Babee Pleaseee 💔",
+"Really?",
+"Still no?",
+"Please say YES 😭",
+"Last chance",
+"Okay I'll stop asking you",
+"Enough 😤"
+];
+
+function no(){
+ noBtn.innerText=noTexts[Math.min(noCount,9)];
+ noBtn.style.left=Math.random()*80+"%";
+ noBtn.style.top=Math.random()*80+"%";
+ yesBtn.style.transform=`scale(${1+noCount*0.15})`;
+ noCount++;
+ if(noCount>=10) noBtn.style.display="none";
+}
+
+function yes(){
+ valentine.style.display="none";
+ gift.style.display="block";
+ floatHearts();
+}
+
+function floatHearts(){
+ for(let i=0;i<12;i++){
+  const h=document.createElement("div");
+  h.className="floating";
+  h.innerText="❤️";
+  h.style.left=Math.random()*100+"%";
+  h.style.fontSize=16+Math.random()*18+"px";
+  h.style.animationDuration=3+Math.random()*4+"s";
+  h.style.animationDelay=Math.random()*2+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),7000);
+ }
+}
+</script>
+</body>
+</html>
